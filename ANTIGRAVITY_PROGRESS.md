@@ -98,4 +98,29 @@
 - Moodle deliverables: fork URL, PR URL, source/config, screenshots/evidence, README.
 
 ## Current progress
-Initial inspection only. No implementation, deployment, image push, screenshot, or PR has been performed by this recovery-file authoring step.
+- **Branch:** `feat/bookstore-k8s-monitoring` (fork `origin` = `https://github.com/Praveersi/SSED-ESE-Set-A.git`, read-only `upstream` = `https://github.com/atindeRR/SSED-ESE-Set-A.git`).
+- **Student:** Praveer Singh (`202401100300181`).
+- **Completed:**
+  - Inspected environment in WSL `Ubuntu`: Docker `29.9.3`, kubectl `v1.38.0`, Minikube `v1.39.0` (started existing cluster), Helm `v4.3.0`, existing `monitoring` namespace (`prometheus-31.3.1` + `grafana-10.5.15`).
+  - Fixed `backend/src/server.js` (supports `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` or `DATABASE_URL`, normalized unmatched routes in `http_requests_total`, DB retry loop in `initDb()`, DB check in `/health`).
+  - Fixed `frontend/src/main.jsx`, `frontend/vite.config.js`, `frontend/nginx.conf` (same-origin `/api` requests in production bundle, verified no `localhost:3000` in built `/usr/share/nginx/html`).
+  - Created `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` (multi-stage Node + Nginx), `frontend/.dockerignore`, `docker-compose.yml`, `.gitignore`.
+  - Built, tagged, and pushed images to Docker Hub (`falcon122`):
+    - `falcon122/bookstore-backend:1.0.0` & `:latest` (`sha256:6ac9b6d671e6f3aae3adb0c02a4f27ea2e971b8f1a4e0f74181082eafb381685`)
+    - `falcon122/bookstore-frontend:1.0.0` & `:latest` (`sha256:3fb812bd40e2c9e1709249aaf67e7413638087aff30364481e822deeac51a6d3`)
+  - Deployed `k8s/00-namespace.yaml` through `k8s/06-frontend.yaml` in `bookstore` namespace (plus validated `07-ingress.yaml` and `08-hpa.yaml` via `kubectl apply --dry-run=client`).
+  - Verified `postgres-6559d78784-v5f5q`, `backend-668c9544b7-nn7j4`, `frontend-8c9b97f58-xxfl9` Pods `1/1 Running` (`0` restarts), `postgres-pvc` `Bound` (`1Gi`, `RWO`, `standard`), `/health`, `/api/books`, `POST /api/orders`, and `/metrics`.
+  - Configured Prometheus (`prometheus-server` ConfigMap in `monitoring`) with `15s` scrape/evaluation interval and saved `prometheus/prometheus.yml`; verified `kubernetes-service-endpoints` (`bookstore/backend`) `UP`, cAdvisor `UP`, `kube-state-metrics` `UP`, and all 3 required PromQL queries returning real data.
+  - Imported Grafana dashboard `Online Bookstore Monitoring` (`uid: online-bookstore-monitoring`) with all 4 panels; exported JSON to `grafana/online-bookstore-dashboard.json` and provisioning files to `grafana/provisioning/`.
+  - Created Grafana alert rule `Online Bookstore High HTTP 5xx Error Rate` (`uid: fg7m3bgrz0sn4d`, `for: 2m`, `interval: 30s`, minimum-traffic guard `$B > 0.01`, `noDataState: OK`) and exported to `grafana/alert-rule-5xx.json`.
+  - Demonstrated alert rule firing via controlled synthetic invalid-price `POST /api/books` requests (`Normal` -> `Pending` -> `Firing` at `24.89%` error rate / `0.8175` req/s, then resolved back to `Normal`); saved `evidence/alert-firing-state.json`.
+  - Captured all 10 screenshots and 5 CLI/API verification logs in `evidence/`:
+    - `01-bookstore-catalogue.png`, `02-bookstore-demo-order.png`, `03-k8s-pods-services-pvc.png`, `04-prometheus-targets-up.png`, `05-promql-request-rate.png`, `06-promql-status-codes.png`, `07-promql-cpu-usage.png`, `08-grafana-dashboard.png`, `09-grafana-alert-firing.png`, `10-grafana-alert-rule-detail.png`
+    - `alert-firing-state.json`, `api-and-metrics-check.txt`, `docker-images.txt`, `k8s-deployment-status.txt`, `promql-verification.txt`
+  - Validated all `k8s/*.yaml`, `docker-compose.yml`, `prometheus/prometheus.yml`, and `grafana/*.json`.
+  - Updated `README.md` preserving all official assessment instructions.
+- **URLs:**
+  - Application: `http://localhost:8080` (port-forward to `svc/frontend:80`) / NodePort `30080`
+  - Prometheus: `http://localhost:9090` (in-cluster `http://prometheus-server.monitoring.svc.cluster.local`)
+  - Grafana: `http://localhost:3000`
+- **Next Action:** Commit and push `feat/bookstore-k8s-monitoring` to `origin` (`Praveersi/SSED-ESE-Set-A`), and create Pull Request to `atindeRR/SSED-ESE-Set-A:main`.
