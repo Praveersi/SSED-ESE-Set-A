@@ -123,4 +123,8 @@
   - Application: `http://localhost:8080` (port-forward to `svc/frontend:80`) / NodePort `30080`
   - Prometheus: `http://localhost:9090` (in-cluster `http://prometheus-server.monitoring.svc.cluster.local`)
   - Grafana: `http://localhost:3000`
-- **Next Action:** Commit and push `feat/bookstore-k8s-monitoring` to `origin` (`Praveersi/SSED-ESE-Set-A`), and create Pull Request to `atindeRR/SSED-ESE-Set-A:main`.
+- **Git & Submission:**
+  - Fork branch URL: `https://github.com/Praveersi/SSED-ESE-Set-A/tree/feat/bookstore-k8s-monitoring`
+  - Implementation commit SHA: `eabbb41a6f72fe04d2134bb1afb0fedd258e66ec`
+  - Pull Request URL: `https://github.com/atindeRR/SSED-ESE-Set-A/pull/45` (open, unmerged)
+- **Next Action:** All Q1, Q2, evidence, documentation, push, and PR requirements are complete. Ready for Moodle submission (fork URL, PR URL, repo contents, screenshots, README).
